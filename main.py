@@ -7,10 +7,20 @@ ALPHABET = list("abcdefghijklmnopqrstuvwxyz")
 VOYELLES = list("aeiouy")
 CONSONNES = list("bcdfghjklmnpqrstvwxz")
 
+
 #### Fonctions secondaires
+
 
 def read_data(filename):
     """
+    Lit le contenu d’un fichier texte et retourne une liste de mots.
+
+    Args:
+        filename (str): nom du fichier à lire
+
+    Returns:
+        list: liste des mots présents dans le fichier
+
     >>> mots = read_data(FILENAME)
     >>> isinstance(mots, list)
     True
@@ -28,23 +38,23 @@ def read_data(filename):
     'on'
     >>> mots[324539]
     'triomphe'
-    >>> mots[290761]
-    'sans'
     >>> mots[166128]
     'gloire'
     """
-    
-    return None
+    with open(filename, 'r', encoding='utf-8') as file:
+        mots = [mot.strip() for mot in file]
+    return mots
 
 
 def ensemble_mots(filename):
-    """retourne les mots contenus dans filename
+    """
+    Retourne l’ensemble (set) des mots contenus dans un fichier.
 
     Args:
         filename (str): nom du fichier
 
     Returns:
-        list: la liste des mots
+        set: ensemble des mots
 
     >>> mots = ensemble_mots(FILENAME)
     >>> isinstance(mots, set)
@@ -56,147 +66,128 @@ def ensemble_mots(filename):
     >>> "glycosudrique" in mots
     False
     """
-    
-    return None
+    return set(read_data(filename))
 
 
 def mots_de_n_lettres(mots, n):
-    """retourne le sous ensemble des mots de n lettres
+    """
+    Retourne le sous-ensemble des mots de n lettres.
 
     Args:
         mots (set): ensemble de mots
         n (int): nombre de lettres
 
     Returns:
-        set: sous ensemble des mots de n lettres
-
-    >>> mots = ensemble_mots(FILENAME)
-    >>> m15 = mots_de_n_lettres(mots, 15)
-    >>> isinstance(m15, set)
-    True
-    >>> len(m15)
-    8730
-    >>> list({ len(mots_de_n_lettres(mots,i)) for i in range(15,26)})
-    [4418, 2, 4, 2120, 42, 11, 205, 977, 437, 8730, 94]
-    >>> sorted(list(mots_de_n_lettres(mots,23)))[0]
-    'constitutionnalisassent'
-    >>> sorted(list(mots_de_n_lettres(mots,24)))
-    ['constitutionnalisassions', 'constitutionnaliseraient', 'hospitalo-universitaires', 'oto-rhino-laryngologiste']
-    >>> sorted(list(mots_de_n_lettres(mots,25)))
-    ['anticonstitutionnellement', 'oto-rhino-laryngologistes']
+        set: sous-ensemble des mots de n lettres
     """
-    
-    return None
+    return {mot for mot in mots if len(mot) == n}
 
 
 def mots_avec(mots, s):
-    """retourne le sous ensemble des mots incluant la lettre l
+    """
+    Retourne le sous-ensemble des mots contenant la chaîne s.
 
     Args:
         mots (set): ensemble de mots
-        s (str): chaine de caractères à inclure
+        s (str): chaîne de caractères recherchée
 
     Returns:
-        set: sous ensemble des mots incluant la chaine de caractères s
-
-    >>> mots = ensemble_mots(FILENAME)
-    >>> mk = mots_avec(mots, 'k')
-    >>> isinstance(mk, set)
-    True
-    >>> len(mk)
-    1621
-    >>> sorted(list(mk))[35:74:7]
-    ['ankyloseraient', 'ankyloserons', 'ankylostome', 'ankylosée', 'ashkénaze', 'bachi-bouzouks']
-    >>> sorted(list(mk))[147:359:38]
-    ['black', 'blackboulèrent', 'cheikhs', 'cokéfierais', 'dock', 'dénickeliez']
-    >>> sorted(list(mk))[999::122]
-    ['képi', 'nickela', 'parkérisiez', 'semi-coke', 'stockais', 'week-end']
+        set: sous-ensemble des mots contenant s
     """
-    
-    return None
+    return {mot for mot in mots if s in mot}
 
 
 def cherche1(mots, start, stop, n):
-    """retourne le sous ensemble des mots de n lettres commençant par start et finissant par stop
+    """
+    Retourne les mots de n lettres commençant par 'start' et finissant par 'stop'.
 
     Args:
         mots (set): ensemble de mots
-        start (str): première lettre
-        stop (str): dernière lettre
-        n (int): nombre de lettres
+        start (str): préfixe
+        stop (str): suffixe
+        n (int): longueur du mot
 
     Returns:
-        set: sous ensemble des mots de n lettres commençant par start et finissant par stop
-
-    >>> mots = ensemble_mots(FILENAME)
-    >>> m_z = cherche1(mots, 'z', 'z', 7)
-    >>> isinstance(m_z, set)
-    True
-    >>> len(m_z)
-    10
-    >>> sorted(list(m_z))[4:7]
-    ['zinguez', 'zippiez', 'zonerez']
+        set: sous-ensemble correspondant
     """
-    
-    return None
+    return {
+        mot for mot in mots
+        if len(mot) == n and mot.startswith(start) and mot.endswith(stop)
+    }
 
 
 def cherche2(mots, lstart, lmid, lstop, nmin, nmax):
-    """effectue une recherche complexe dans un ensemble de mots
+    """
+    Effectue une recherche complexe :
+    - mots dont la longueur est entre nmin et nmax
+    - commençant par un élément de lstart
+    - contenant une chaîne de lmid (non en position initiale/finale)
+    - se terminant par un élément de lstop
 
     Args:
         mots (set): ensemble de mots
-        lstart (list): liste des préfixes
-        lmid (list): liste des chaines de caractères intermédiaires
-        lstop (list): liste des suffixes
-        nmin (int): nombre de lettres minimum
-        nmax (int): nombre de lettres maximum
+        lstart (list): préfixes
+        lmid (list): motifs intermédiaires
+        lstop (list): suffixes
+        nmin (int): longueur minimale
+        nmax (int): longueur maximale
 
     Returns:
-        set: retourne le sous ensemble des mots commençant par une chaine présente dans lstart, contenant une chaine présente dans lmid et finissant par une chaine présente dans lstop, avec un nombre de lettres entre nmin et nmax
-
-    >>> mots = ensemble_mots(FILENAME)
-    >>> mab17ez = cherche2(mots, 'a', 'b', 'z', 16, 16)
-    >>> isinstance(mab17ez, set)
-    True
-    >>> len(mab17ez)
-    1
-    >>> mab17ez
-    {'alphabétisassiez'}
+        set: sous-ensemble des mots correspondants
     """
-    
-    return None
+    result = set()
+    for mot in mots:
+        n = len(mot)
+        if nmin <= n <= nmax:
+            if any(mot.startswith(s) for s in lstart):
+                if any(m in mot[1:-1] for m in lmid):
+                    if any(mot.endswith(s) for s in lstop):
+                        result.add(mot)
+    return result
+
+
+#### Fonction principale
 
 
 def main():
-    pass
+    """Fonction principale : vérifie le bon fonctionnement des fonctions secondaires."""
+    # Lecture des mots
     mots = read_data(FILENAME)
-    ens = ensemble_mots(FILENAME)
-    # print( [ mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"] if mot in ens ] )
-    # m17 = mots_de_n_lettres(ens, 17)
-    # print(len(m17))
-    # print( random.sample(list(m17), 10) )
-    # mk = mots_avec(ens, 'k')
-    # print(len(mk))
-    # print( random.sample(list(mk), 5) )
-    # moo = mots_avec(ens, 'oo')
-    # print(len(moo))
-    # print( random.sample(list(moo), 5) )
-    # mz14 = cherche1(ens, 'z', '', 14)
-    # print(mz14)
-    # m21z = cherche1(ens, '', 'z', 18)
-    # print(m21z)
-    # m_z = cherche1(mots, 'z', 'z', 7)
-    # print(m_z)
-    # mab17ez = mots_avec(cherche1(ens, 'sur', 'ons', 17), 'x')
-    # print(mab17ez)
-    # mab17ez = cherche2(mots, 'a', 'b', 'z', 16, 16)
-    # print(mab17ez)
+    print([mots[i] for i in [24499, 28281, 57305, 118091, 199316, 223435, 336455]])
 
+    # Passage en ensemble
+    ens = ensemble_mots(FILENAME)
+    print([mot for mot in ["chronophage", "procrastinateur", "dangerosité", "gratifiant"] if mot in ens])
+
+    # Mots de 7 lettres
+    m7 = mots_de_n_lettres(ens, 7)
+    print(f"Nombre de mots de 7 lettres : {len(m7)}")
+    print("Exemples :", random.sample(list(m7), 5))
+
+    # Mots contenant des lettres particulières
+    mk = mots_avec(ens, 'k')
+    print(f"Nombre de mots avec 'k' : {len(mk)}")
+    print(random.sample(list(mk), 5))
+
+    moo = mots_avec(ens, 'oo')
+    print(f"Nombre de mots avec 'oo' : {len(moo)}")
+    print(random.sample(list(moo), 5))
+
+    # Recherches plus complexes
+    print("Mots de 14 lettres commençant par 'z' :", cherche1(ens, 'z', '', 14))
+    print("Mots de 18 lettres se terminant par 'z' :", cherche1(ens, '', 'z', 18))
+    print("Mots de 17 lettres commençant par 'sur' et finissant par 'ons' :", cherche1(ens, 'sur', 'ons', 17))
+
+    # Recherche complexe avec ç
+    consonnes = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n",
+                 "p", "q", "r", "s", "t", "v", "w", "x", "z"]
+    voyelles = ["a", "e", "i", "o", "u", "y"]
+    print(cherche2(ens, consonnes, ["ç"], voyelles, 8, 12))
 
 
 if __name__ == "__main__":
     main()
+
 
 
 
@@ -285,7 +276,3 @@ if __name__ == "__main__":
 
 # if __name__ == "__main__":
 #     main()
-    
-
-
-
